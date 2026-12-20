@@ -1,14 +1,15 @@
 import * as T from 'three';
-import {elevation} from '../terrain/noise';
+import {createElevation} from '../terrain/fastTerrain';
 export function createPlanet(seed:number,sea:number):T.Group {
  const group=new T.Group();
+ const elevation=createElevation(seed);
  const geometry=new T.SphereGeometry(1,192,128);
  const p=geometry.attributes.position;
  const colors=new Float32Array(p.count*3);
  const color=new T.Color();
  for(let i=0;i<p.count;i++){
   const d=new T.Vector3().fromBufferAttribute(p,i).normalize();
-  const h=elevation(d.x,d.y,d.z,seed);
+  const h=elevation(d.x,d.y,d.z);
   d.multiplyScalar(1+h);p.setXYZ(i,d.x,d.y,d.z);
   color.set(h<sea+0.008?0xd4bb87:h<sea+0.04?0x318e78:h<sea+0.085?0x487b55:0xb6b5b0);
   colors.set([color.r,color.g,color.b],i*3);
