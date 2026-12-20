@@ -1,0 +1,21 @@
+import * as T from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {createPlanet,disposePlanet} from './planet/planet';
+const scene=new T.Scene();scene.background=new T.Color(0x080d20);
+const camera=new T.PerspectiveCamera(45,innerWidth/innerHeight,0.01,100);
+camera.position.set(2.8,1.5,2.8);
+const renderer=new T.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);
+renderer.toneMapping=T.ACESFilmicToneMapping;document.body.appendChild(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.minDistance=1.35;controls.maxDistance=12;
+scene.add(new T.HemisphereLight(0xc5dfff,0x353048,1.1));
+const sun=new T.DirectionalLight(0xffe1b5,3);sun.position.set(4,2,3);scene.add(sun);
+const seed=document.querySelector<HTMLInputElement>('#seed')!;
+const sea=document.querySelector<HTMLInputElement>('#sea')!;
+let planet=createPlanet(42,0);scene.add(planet);
+function rebuild(){const s=Number(seed.value),h=Number(sea.value);if(!Number.isFinite(s)||!Number.isFinite(h))return;const next=createPlanet(s|0,h);scene.remove(planet);disposePlanet(planet);planet=next;scene.add(planet);}
+document.querySelector('#generate')!.addEventListener('click',rebuild);
+sea.addEventListener('change',rebuild);
+window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+let frames=0,last=performance.now();
+renderer.setAnimationLoop(()=>{controls.update();renderer.render(scene,camera);frames++;const now=performance.now();if(now-last>=1000){document.querySelector('#stats')!.textContent=Math.round(frames*1000/(now-last))+' FPS · '+renderer.info.render.triangles+' triangles';last=now;frames=0;}});
