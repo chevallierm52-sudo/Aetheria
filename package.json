@@ -10,7 +10,8 @@
   },
   "dependencies": {
     "three": "0.170.0",
-    "procedural-planets": "0.7.0"
+    "procedural-planets": "0.7.0",
+    "@dgreenheck/ez-tree": "1.1.0"
   },
   "devDependencies": {
     "@types/three": "0.170.0",
