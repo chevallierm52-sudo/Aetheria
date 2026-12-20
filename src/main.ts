@@ -16,11 +16,11 @@ const sea=document.querySelector<HTMLInputElement>('#sea')!;
 let planet=createPlanet(42,0);scene.add(planet);
 const mode=document.querySelector<HTMLSelectElement>('#engine')!;
 let advanced:ReturnType<typeof createAdvanced>|undefined;
-function selectEngine(){try{if(mode.value==='advanced'){advanced??=createAdvanced(renderer,scene);advanced.set(Number(seed.value)|0,Number(sea.value));advanced.planet.visible=true;planet.visible=false;}else{if(advanced)advanced.planet.visible=false;planet.visible=true;}}catch(e){console.error(e);mode.value='basic';if(advanced)advanced.planet.visible=false;planet.visible=true;}}
+function selectEngine(){try{if(mode.value==='advanced'){advanced??=createAdvanced(renderer,scene);advanced.set(Number(seed.value)|0,Number(sea.value));advanced.planet.visible=true;planet.visible=false;camera.near=0.01;camera.far=100;camera.updateProjectionMatrix();}else{if(advanced)advanced.planet.visible=false;planet.visible=true;}}catch(e){console.error(e);mode.value='basic';if(advanced)advanced.planet.visible=false;planet.visible=true;}}
 mode.addEventListener('change',selectEngine);
 function rebuild(){const s=Number(seed.value),h=Number(sea.value);if(!Number.isFinite(s)||!Number.isFinite(h))return;const next=createPlanet(s|0,h);scene.remove(planet);disposePlanet(planet);planet=next;scene.add(planet);selectEngine();}
 document.querySelector('#generate')!.addEventListener('click',rebuild);
 sea.addEventListener('change',rebuild);
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
 let frames=0,last=performance.now();
-renderer.setAnimationLoop(()=>{controls.update();renderer.render(scene,camera);if(mode.value==='advanced'&&advanced){try{advanced.render(camera);}catch(e){console.error(e);mode.value='basic';selectEngine();}}frames++;const now=performance.now();if(now-last>=1000){document.querySelector('#stats')!.textContent=Math.round(frames*1000/(now-last))+' FPS · '+renderer.info.render.triangles+' triangles';last=now;frames=0;}});
+renderer.setAnimationLoop(()=>{controls.update();renderer.info.reset();renderer.render(scene,camera);if(mode.value==='advanced'&&advanced){try{advanced.render(camera);}catch(e){console.error(e);mode.value='basic';selectEngine();}}frames++;const now=performance.now();if(now-last>=1000){document.querySelector('#stats')!.textContent=Math.round(frames*1000/(now-last))+' FPS · '+renderer.info.render.triangles+' triangles';last=now;frames=0;}});
